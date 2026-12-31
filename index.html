@@ -13,6 +13,14 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <style>
+/* 한글은 Apple SD Gothic Neo로 고정 (system-ui가 한글을 못 그리는 환경 대비) */
+@font-face{font-family:"KR";font-weight:400;src:local("AppleSDGothicNeo-Regular");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF;}
+@font-face{font-family:"KR";font-weight:500;src:local("AppleSDGothicNeo-Medium");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF;}
+@font-face{font-family:"KR";font-weight:600;src:local("AppleSDGothicNeo-SemiBold");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF;}
+@font-face{font-family:"KR";font-weight:700;src:local("AppleSDGothicNeo-Bold");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF;}
+@font-face{font-family:"KR";font-weight:800;src:local("AppleSDGothicNeo-ExtraBold");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF;}
+@font-face{font-family:"KR";font-weight:900;src:local("AppleSDGothicNeo-Heavy");unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7FF;}
+
 :root {
   --bg: #f4f4f1;
   --ink: #121214;
@@ -26,16 +34,17 @@
   --top: env(safe-area-inset-top, 0px);
   --bottom: env(safe-area-inset-bottom, 0px);
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 html { background: var(--bg); }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
-  font-family: system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  font-family: "KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
   font-size: 16px; line-height: 1.45; -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%; overscroll-behavior-y: none;
 }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; text-align: left; cursor: pointer; }
 a { color: inherit; text-decoration: none; }
+button, a, .tabs, .bar, .top { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #app { max-width: 520px; margin: 0 auto; padding: calc(var(--top) + 12px) 16px calc(var(--bottom) + 120px); }
 #app.lesson { padding-bottom: calc(var(--bottom) + 110px); }
 .stack > * + * { margin-top: 12px; }
@@ -57,11 +66,13 @@ a { color: inherit; text-decoration: none; }
     radial-gradient(circle at 36% 58%, var(--a) 0 40%, transparent 66%); }
 
 /* 연속 일수 */
-.streak { position: relative; overflow: hidden; height: 200px; border-radius: 32px; background: #fff;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.streak .orb { width: 330px; height: 330px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.streak b { position: relative; font-size: 84px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
-.streak i { position: relative; font-style: normal; font-size: 15px; font-weight: 600; color: rgba(18,18,20,.55); margin-top: 6px; }
+.headrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; }
+.headrow .two { padding-top: 0; }
+.streak { position: relative; overflow: hidden; flex: none; height: 76px; min-width: 112px; padding: 0 24px; border-radius: 28px; background: #fff;
+  display: flex; align-items: center; justify-content: center; align-items: baseline; gap: 3px; padding-top: 18px; }
+.streak .orb { width: 200px; height: 200px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.streak b { position: relative; font-size: 36px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+.streak i { position: relative; font-style: normal; font-size: 18px; font-weight: 800; color: rgba(18,18,20,.6); }
 
 /* 타일 */
 .tiles { display: flex; gap: 12px; }
@@ -95,11 +106,19 @@ a { color: inherit; text-decoration: none; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 
 /* 점 */
-.days { display: grid; grid-template-columns: repeat(7, 14px); gap: 7px; }
-.days i { width: 14px; height: 14px; border-radius: 50%; background: rgba(18,18,20,.13); }
-.days i.future { background: rgba(18,18,20,.05); }
+.over { margin-top: 14px; }
+.over > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; }
+.over > div + div { border-top: 1px solid var(--line); }
+.over b { font-size: 14px; font-weight: 800; white-space: nowrap; }
+.over small { font-size: 13px; font-weight: 600; color: var(--soft); margin-left: 6px; }
+.days { display: flex; gap: 4px; }
+.days i { width: 10px; height: 10px; border-radius: 50%; background: rgba(18,18,20,.10); }
+.days i.half { background: rgba(18,18,20,.38); }
 .days i.on { background: var(--ink); }
-.days i.today { outline: 1.5px solid var(--ink); outline-offset: 2.5px; }
+.days i.today { outline: 1.5px solid var(--ink); outline-offset: 1.5px; }
+.legend { display: flex; align-items: center; gap: 6px; margin-top: 16px; font-size: 12px; font-weight: 600; color: var(--soft); }
+.legend i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.legend i.half { background: rgba(18,18,20,.38); margin-left: 8px; }
 .pdots { display: flex; align-items: center; gap: 6px; padding: 0 6px 6px; }
 .pdots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(18,18,20,.13); }
 .pdots i.on { background: var(--ink); }
@@ -142,7 +161,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 .hero .ko { font-size: 16px; font-weight: 500; color: rgba(18,18,20,.6); }
 h2 { margin: 8px 0; font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
 .rule { font-size: 16px; font-weight: 500; color: rgba(18,18,20,.75); line-height: 1.6; margin: 0; }
-table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 16px 0; border: 1px solid var(--line);
+table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 16px 0 0; border: 1px solid var(--line);
   border-radius: 18px; overflow: hidden; table-layout: fixed; }
 th { font-size: 12px; font-weight: 600; color: rgba(18,18,20,.5); text-align: left; padding: 8px 10px; background: var(--bg); }
 td { font-size: 15px; font-weight: 500; padding: 10px; border-top: 1px solid var(--line); vertical-align: top; word-break: keep-all; }
@@ -152,6 +171,7 @@ td.hi { font-weight: 800; background: color-mix(in srgb, var(--a) 28%, #fff); }
 .ex small { display: block; font-size: 14px; font-weight: 500; color: var(--soft); }
 .ex b { display: block; font-size: 17px; font-weight: 700; }
 .box { border-radius: 20px; padding: 16px; margin-top: 16px; }
+.box:first-child { margin-top: 0; }
 .box p { margin: 6px 0 0; font-size: 15px; font-weight: 500; color: rgba(18,18,20,.8); line-height: 1.55; }
 .box.why { background: rgba(204,245,115,.35); }
 .box.trap { background: var(--bg); }
@@ -185,7 +205,29 @@ textarea { display: block; width: 100%; border: 0; outline: 0; resize: none; fon
 .model svg { flex: none; width: 20px; height: 20px; }
 .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--bg);
   padding: 10px 16px calc(var(--bottom) + 10px); }
-.pill { display: block; width: 100%; max-width: 488px; margin: 0 auto; height: 56px; border-radius: 28px; background: var(--ink);
+.bar > div { display: flex; gap: 10px; max-width: 488px; margin: 0 auto; }
+.prev { flex: none; width: 56px; height: 56px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.prev svg { width: 20px; height: 20px; }
+.top { display: flex; align-items: center; gap: 14px; }
+.steps { flex: 1; display: flex; align-items: center; gap: 6px; }
+.steps i { width: 8px; height: 8px; border-radius: 50%; background: rgba(18,18,20,.13); }
+.steps i.on { background: var(--ink); }
+.steps i.now { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+.top span { font-size: 13px; font-weight: 600; color: var(--soft); padding-right: 4px; }
+.hero.short { min-height: 0; padding-top: 70px; }
+.lead { padding: 14px 4px 2px; }
+.lead b { display: block; font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
+.lead span { display: block; font-size: 15px; font-weight: 500; color: var(--soft); margin-top: 4px; line-height: 1.5; }
+.flow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.flow i { font-style: normal; font-size: 13px; font-weight: 600; height: 30px; padding: 0 12px; border-radius: 15px; background: var(--bg); display: inline-flex; align-items: center; }
+.score { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+.score small { font-size: 22px; color: var(--soft); font-weight: 700; }
+.again { margin-top: 14px; }
+.again small { display: block; font-size: 14px; font-weight: 500; color: var(--soft); }
+.again b { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; margin-top: 4px; }
+.again svg { flex: none; width: 18px; height: 18px; }
+.note { font-size: 14px; font-weight: 600; margin-top: 12px; }
+.pill { display: block; flex: 1; width: 100%; height: 56px; border-radius: 28px; background: var(--ink);
   color: #fff; text-align: center; font-size: 17px; font-weight: 600; }
 .pill:disabled { background: #c2c2bf; }
 .good { color: var(--good); } .bad { color: var(--bad); }
@@ -220,8 +262,9 @@ const today = () => key(new Date());
 
 // ---------- 저장 ----------
 const SAVE = "oneul.progress.v1";
-let progress = { done: {}, scores: {}, writing: {}, coding: [] };
+let progress = { done: {}, scores: {}, writing: {}, coding: [], began: { nl: [], en: [] } };
 try { progress = Object.assign(progress, JSON.parse(localStorage.getItem(SAVE) || "{}")); } catch (e) {}
+progress.began = Object.assign({ nl: [], en: [] }, progress.began);
 const save = () => localStorage.setItem(SAVE, JSON.stringify(progress));
 
 let LESSONS = [];
@@ -268,7 +311,7 @@ function say(text, lang) {
 const sayAttr = (text, lang) => 'data-act="say" data-text="' + esc(text) + '" data-lang="' + lang + '"';
 
 // ---------- 화면 조각 ----------
-const two = (a, b, small) => '<div class="two' + (small ? " small" : "") + '">' + esc(a) + "<span>" + esc(b) + "</span></div>";
+const two = (a, b, small) => '<div class="two' + (small ? " small" : "") + '">' + esc(a) + (b ? "<span>" + esc(b) + "</span>" : "") + "</div>";
 const picker = lang => '<div class="picker">' +
   [["nl", "네덜란드어"], ["en", "영어"]].map(o => '<button data-act="lang" data-lang="' + o[0] + '" class="' + (lang === o[0] ? "on" : "") + '">' + o[1] + "</button>").join("") + "</div>";
 
@@ -288,7 +331,7 @@ function lessonTile(lang) {
   const l = todaysOf(lang);
   if (!l) return '<div class="tile ' + lang + '"><div class="orb"></div>' + tile(lang, name, "모두 완료", "준비된 레슨을 다 마쳤어요.", true, "") + "</div>";
   return '<a class="tile ' + lang + '" href="#lesson/' + l.id + '"><div class="orb"></div>' +
-    tile(lang, name, l.kind === "review" ? "복습" : (lang === "nl" ? "문법" : "표현"), l.title, isDone(l), "5분") + "</a>";
+    tile(lang, name, l.kind === "review" ? "복습" : (lang === "nl" ? "문법" : "표현"), l.title, isDone(l), "") + "</a>";
 }
 
 // ---------- 오늘 ----------
@@ -297,8 +340,9 @@ function viewToday() {
   const plan = planOf(now);
   const dateText = (now.getMonth() + 1) + "월 " + now.getDate() + "일 " + "일월화수목금토"[now.getDay()] + "요일";
   const n = streak();
-  let html = two("오늘의", "공부") + '<div class="sub">' + dateText + " · " + plan.label + "</div>";
-  html += '<div class="streak"><div class="orb" style="--a:var(--lime);--b:var(--mint)"></div><b>' + n + "</b><i>" + (n === 0 ? "오늘 시작해요" : "일째 이어가는 중") + "</i></div>";
+  let html = '<div class="headrow">' + two("오늘의", "공부", true) +
+    '<div class="streak"><div class="orb" style="--a:var(--lime);--b:var(--mint)"></div><b>' + n + "</b><i>일</i></div></div>" +
+    '<div class="sub">' + dateText + " · " + plan.label + "</div>";
   if (plan.rest) {
     html += '<div class="card muted">오늘은 쉬는 날이에요. 하고 싶으면 레슨 탭에서 다음 레슨을 열 수 있어요.</div>';
   } else {
@@ -307,7 +351,7 @@ function viewToday() {
     if (plan.english) pair.push(lessonTile("en"));
     if (plan.coding) {
       const done = progress.coding.includes(today());
-      pair.push('<button class="tile code" data-act="coding"><div class="orb"></div>' + tile("code", "코딩", "20분", done ? "오늘 했어요" : "하고 나서 눌러요", done, "체크") + "</button>");
+      pair.push('<button class="tile code" data-act="coding"><div class="orb"></div>' + tile("code", "코딩", "20분", done ? "오늘 했어요" : "하고 나서 눌러요", done, "") + "</button>");
     }
     if (pair.length) html += '<div class="tiles">' + pair.join("") + "</div>";
   }
@@ -317,16 +361,24 @@ function viewToday() {
     html += '<div class="card row"><div><div class="eyebrow">오늘의 단어</div><div class="big">' + esc(w.word) + '</div><div class="muted">' + esc(w.meaning) +
       '</div></div><button class="circle dark" aria-label="듣기" ' + sayAttr(w.word, "nl") + ">" + ICON.speaker + "</button></div>";
   }
-  // 최근 5주 점
-  const days = studiedDays();
+  // 최근 2주: 과목마다 한 줄, 왼쪽이 옛날이고 오른쪽 끝이 오늘. 다 한 날은 진하게, 하다 만 날은 연하게.
   const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const start = addDays(t0, -(28 + (t0.getDay() + 6) % 7));
-  let dots = "";
-  for (let i = 0; i < 35; i++) {
-    const d = addDays(start, i), k = key(d);
-    dots += '<i class="' + (days.has(k) ? "on" : (d > t0 ? "future" : "")) + (k === key(t0) ? " today" : "") + '"></i>';
-  }
-  html += '<div class="card row"><div><div class="eyebrow">최근 5주</div><div class="big">' + days.size + '일</div><div class="muted">공부한 날</div></div><div class="days">' + dots + "</div></div>";
+  const start = addDays(t0, -13);
+  const doneOn = lang => new Set(lessonsOf(lang).map(l => progress.done[l.id]).filter(Boolean));
+  const subjects = [
+    ["네덜란드어", doneOn("nl"), new Set(progress.began.nl)],
+    ["영어", doneOn("en"), new Set(progress.began.en)],
+    ["코딩", new Set(progress.coding), new Set()]
+  ];
+  html += '<div class="card"><div class="eyebrow">최근 2주</div><div class="over">' + subjects.map(x => {
+    let dots = "", count = 0;
+    for (let i = 0; i < 14; i++) {
+      const d = addDays(start, i), k = key(d), full = x[1].has(k);
+      if (full) count++;
+      dots += '<i class="' + (full ? "on" : (x[2].has(k) ? "half" : "")) + (k === key(t0) ? " today" : "") + '"></i>';
+    }
+    return "<div><span><b>" + x[0] + "</b><small>" + count + '일</small></span><div class="days">' + dots + "</div></div>";
+  }).join("") + '</div></div>';
   return html;
 }
 
@@ -335,7 +387,7 @@ let listLang = "nl";
 function viewLessons() {
   const list = lessonsOf(listLang);
   const done = list.filter(isDone).length;
-  let html = two("레슨", "차례대로") + '<div class="sub"></div>' + picker(listLang);
+  let html = two("레슨", "", true) + '<div class="sub"></div>' + picker(listLang);
   html += '<div class="pdots">' + list.map((l, i) => '<i class="' + (i < done ? "on" : "") + '"></i>').join("") + "<span>" + done + " / " + list.length + "</span></div>";
   html += list.map((l, i) => {
     const open = isOpen(l), fin = isDone(l);
@@ -349,67 +401,141 @@ function viewLessons() {
 // ---------- 단어장 ----------
 function viewWords() {
   const words = lessonsOf(listLang).filter(isDone).flatMap(l => l.words);
-  let html = two("단어장", "배운 말") + '<div class="sub"></div>' + picker(listLang);
+  let html = two("단어장", "", true) + '<div class="sub"></div>' + picker(listLang);
   if (!words.length) html += '<div class="card muted">레슨을 마치면 그 레슨의 단어가 여기에 모여요.</div>';
   html += words.map(w => '<div class="card tight">' + wordRow(w, listLang) + "</div>").join("");
   return html;
 }
 
 // ---------- 레슨 ----------
-let cur = { id: null, answers: {}, show: false };
+const fresh = id => ({ id: id, answers: {}, retry: {}, show: false, step: 0, text: null });
+let cur = fresh(null);
 
-function quizCard(l, i) {
-  const q = l.quiz[i], picked = cur.answers[i];
-  let html = '<div class="eyebrow">' + (i + 1) + " / " + l.quiz.length + '</div><div class="q">' + esc(q.q) + "</div>";
+const lead = (title, text) => '<div class="lead"><b>' + esc(title) + "</b><span>" + esc(text) + "</span></div>";
+
+function quizCard(l, st) {
+  const i = st.i, q = l.quiz[i], again = st.k === "retry";
+  const picked = again ? cur.retry[i] : cur.answers[i];
+  let html = '<div class="q" style="margin-top:0">' + esc(q.q) + "</div>";
   html += q.options.map((o, n) => {
     const cls = picked == null ? "" : (n === q.answer ? " right" : (n === picked ? " wrong" : ""));
     const mark = picked == null ? "" : (n === q.answer ? ICON.ok : (n === picked ? ICON.no : ""));
-    return '<button class="opt' + cls + '" data-act="answer" data-q="' + i + '" data-o="' + n + '"><span>' + esc(o) + "</span>" + mark + "</button>";
+    return '<button class="opt' + cls + '" data-act="answer" data-q="' + i + '" data-o="' + n + '"' + (again ? ' data-r="1"' : "") + "><span>" + esc(o) + "</span>" + mark + "</button>";
   }).join("");
   if (picked != null) {
     const right = picked === q.answer;
     html += '<div class="verdict"><b class="' + (right ? "good" : "bad") + '">' + (right ? "맞았어요" : "다시 볼까요") + "</b><p>" + esc(q.why) + "</p></div>";
   }
-  return html;
+  return '<div class="card">' + html + "</div>";
 }
 
-function finishLabel(l) {
-  const n = Object.keys(cur.answers).length;
-  if (n < l.quiz.length) return "퀴즈를 다 풀면 마칠 수 있어요";
-  const score = l.quiz.filter((q, i) => cur.answers[i] === q.answer).length;
-  return "레슨 마치기 · " + score + "/" + l.quiz.length;
+// 배우는 순서: 목표 → 지난 것 떠올리기 → 먼저 보기 → 규칙 → 바로 확인 → 예문 → 확인 → 주의할 점 → 확인
+//            → 틀린 문제 다시 → 직접 쓰기 → 정리. 한 화면에는 한 가지만.
+function stepsOf(l) {
+  const s = [{ k: "goal" }];
+  const all = l.quiz.map((q, i) => i);
+  const warm = l.kind === "review" ? [] : all.filter(i => /^지난 문법/.test(l.quiz[i].q));
+  const rest = all.filter(i => !warm.includes(i));
+  const take = n => rest.splice(0, n).map(i => ({ k: "quiz", i: i }));
+  warm.forEach(i => s.push({ k: "quiz", i: i, warm: true }));
+  s.push({ k: "talk" });
+  if (l.words.length) s.push({ k: "words" });
+  if (l.grammar) {
+    s.push({ k: "rule" }, ...take(1), { k: "examples" }, ...take(1), { k: "usage" });
+  } else {
+    s.push(...take(1));
+    if (l.tip) s.push({ k: "tip" });
+  }
+  s.push(...take(rest.length));
+  all.filter(i => cur.answers[i] != null && cur.answers[i] !== l.quiz[i].answer).forEach(i => s.push({ k: "retry", i: i }));
+  if (l.write) s.push({ k: "write" });
+  s.push({ k: "recap" });
+  return s;
+}
+
+const norm = t => String(t || "").toLowerCase().replace(/[.,!?'"’‘“”]/g, "").replace(/\s+/g, " ").trim();
+const scoreOf = l => l.quiz.filter((q, i) => cur.answers[i] === q.answer).length;
+
+function stepBody(l, st, steps) {
+  const g = l.grammar, nl = l.lang === "nl";
+  if (st.k === "goal") {
+    const what = g ? g.title : l.words.map(w => w.word).join(", ");
+    const flow = (g ? ["먼저 듣기", "규칙", "바로 확인", "직접 쓰기"] : ["먼저 듣기", "표현", "바로 확인", "직접 쓰기"]);
+    return '<div class="hero short ' + l.lang + '"><div class="orb"></div><div class="unit">' + esc(l.unit) + "</div><h1>" + esc(l.title) +
+      '</h1><div class="row"><span class="ko">' + esc(l.titleKo || "") + '</span><button class="circle dark" aria-label="듣기" ' + sayAttr(l.title, l.lang) + ">" + ICON.speaker + "</button></div></div>" +
+      '<div class="card"><div class="eyebrow">' + (l.kind === "review" ? "오늘은 모아보기" : "오늘의 목표") + '</div><h2>' + esc(what) + '</h2><p class="rule">' +
+      (l.kind === "review" ? "이번 주에 배운 것을 한 번에 꺼내 봐요." : "끝나면 위 문장 같은 말을 직접 만들 수 있어요.") + '</p><div class="flow">' + flow.map(f => "<i>" + f + "</i>").join("") + "</div></div>";
+  }
+  if (st.k === "quiz" || st.k === "retry") {
+    const order = steps.filter(x => x.k === "quiz");
+    const n = order.indexOf(st) + 1;
+    const head = st.k === "retry" ? lead("한 번 더", "아까 틀린 문제예요. 이번엔 맞힐 수 있어요.")
+      : st.warm ? lead("몸풀기", "새로 배우기 전에, 지난번 것을 먼저 떠올려 봐요.")
+      : lead("바로 확인", "방금 본 것으로 풀 수 있어요 · " + n + " / " + order.length);
+    return head + quizCard(l, st);
+  }
+  if (st.k === "talk") {
+    return lead("먼저 들어 보기", g ? "규칙은 조금 뒤에. 우선 문장을 눌러 듣고 뜻만 따라가 보세요." : "문장을 눌러 듣고, 굵은 표현이 어떤 때 나오는지 보세요.") +
+      '<div class="card" style="padding-top:8px">' +
+      l.lines.map(x => '<button class="say" ' + sayAttr(x.text, l.lang) + '><span class="who' + (x.who === "A" ? "" : " b") + '">' + esc(x.who) + "</span><span><p>" + bold(x.text) + "</p><small>" + esc(x.ko) + "</small></span></button>").join("") + "</div>";
+  }
+  if (st.k === "words") {
+    return lead(nl ? "새 단어" : "오늘의 표현", "방금 대화에 굵게 나온 말이에요.") + '<div class="card">' + l.words.map(w => wordRow(w, l.lang)).join("<hr>") + "</div>";
+  }
+  if (st.k === "tip") return lead("한 줄 팁", "알아 두면 덜 헷갈려요.") + '<div class="tip"><p style="margin:0">' + esc(l.tip) + "</p></div>";
+  if (st.k === "rule") {
+    return lead("오늘의 규칙", "색칠한 칸만 보면 돼요.") +
+      '<div class="card ' + l.lang + '" style="background:#fff"><h2 style="margin-top:0">' + esc(g.title) + '</h2><p class="rule">' + esc(g.rule) + "</p><table><tr>" +
+      g.table.head.map((h, c) => '<th class="' + (c === g.table.hi ? "hi" : "") + '">' + esc(h) + "</th>").join("") + "</tr>" +
+      g.table.rows.map(r => "<tr>" + g.table.head.map((h, c) => '<td class="' + (c === g.table.hi ? "hi" : "") + '">' + esc(r[c] || "") + "</td>").join("") + "</tr>").join("") + "</table></div>";
+  }
+  if (st.k === "examples") {
+    return lead("문장으로 보기", "규칙이 실제 문장에서 어떻게 되는지 눌러서 들어 보세요.") + '<div class="card" style="padding-top:10px">' +
+      g.examples.map(e => '<button class="ex" ' + sayAttr(e.nl, l.lang) + ">" + (e.from ? "<small>" + esc(e.from) + " →</small>" : "") + "<b>" + esc(e.nl) + "</b><small>" + esc(e.ko) + "</small></button>").join("") + "</div>";
+  }
+  if (st.k === "usage") {
+    return lead("여기서 자주 틀려요", "틀리기 쉬운 곳을 미리 알아 두면 문제가 쉬워져요.") +
+      '<div class="card"><div class="box trap"><div class="line wrong" style="margin-top:0">' + ICON.no + "<span>" + esc(g.trap.wrong) + '</span></div><div class="line">' + ICON.ok + "<span>" + esc(g.trap.right) + "</span></div><small>" + esc(g.trap.ko) + "</small></div>" +
+      '<div class="box why"><div class="eyebrow">언제 쓰나요</div><p>' + esc(g.why) + "</p></div></div>" +
+      (l.tip ? '<div class="tip"><div class="eyebrow">한 줄 팁</div><p>' + esc(l.tip) + "</p></div>" : "");
+  }
+  if (st.k === "write") {
+    const text = cur.text != null ? cur.text : (progress.writing[l.id] || "");
+    return lead("직접 써 보기", "보지 않고 한 문장을 만들어 보세요. 틀려도 괜찮아요.") +
+      '<div class="card"><div class="q" style="margin-top:0">' + esc(l.write.prompt) + '</div><textarea id="writing" rows="3" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="' +
+      esc(l.write.starter) + '…">' + esc(text) + '</textarea><div id="model">' + modelPart(l) + "</div></div>";
+  }
+  // 정리
+  const wrong = l.quiz.map((q, i) => i).filter(i => cur.answers[i] !== l.quiz[i].answer);
+  return lead("오늘은 여기까지", wrong.length ? "틀린 것만 한 번 더 눈에 담고 마쳐요." : "전부 맞혔어요.") +
+    '<div class="card"><div class="eyebrow">처음 푼 점수</div><div class="score">' + scoreOf(l) + "<small> / " + l.quiz.length + "</small></div></div>" +
+    '<div class="card"><div class="eyebrow">오늘 배운 것</div><h2>' + esc(g ? g.title : l.words.map(w => w.word).join(", ")) + "</h2>" +
+    (g ? '<p class="rule">' + esc(g.rule) + "</p>" : l.words.map(w => '<p class="rule"><b>' + esc(w.word) + "</b> · " + esc(w.meaning) + "</p>").join("")) + "</div>" +
+    (wrong.length ? '<div class="card"><div class="eyebrow">다시 볼 것</div>' + wrong.map(i => '<div class="again"><small>' + esc(l.quiz[i].q) + "</small><b>" + ICON.ok + "<span>" + esc(l.quiz[i].options[l.quiz[i].answer]) + "</span></b></div>").join("") + "</div>" : "");
 }
 
 function viewLesson(l) {
-  if (cur.id !== l.id) cur = { id: l.id, answers: {}, show: false };
-  const g = l.grammar;
-  let html = '<a class="back" href="#" data-act="back" aria-label="뒤로">' + ICON.back + "</a>";
-  html += '<div class="hero ' + l.lang + '"><div class="orb"></div><div class="unit">' + esc(l.unit) + "</div><h1>" + esc(l.title) +
-    '</h1><div class="row"><span class="ko">' + esc(l.titleKo || "") + '</span><button class="circle dark" aria-label="듣기" ' + sayAttr(l.title, l.lang) + ">" + ICON.speaker + "</button></div></div>";
-  if (g) {
-    html += '<div class="card ' + l.lang + '" style="background:#fff"><div class="eyebrow">문법</div><h2>' + esc(g.title) + '</h2><p class="rule">' + esc(g.rule) + "</p><table><tr>" +
-      g.table.head.map((h, c) => '<th class="' + (c === g.table.hi ? "hi" : "") + '">' + esc(h) + "</th>").join("") + "</tr>" +
-      g.table.rows.map(r => "<tr>" + g.table.head.map((h, c) => '<td class="' + (c === g.table.hi ? "hi" : "") + '">' + esc(r[c] || "") + "</td>").join("") + "</tr>").join("") + "</table>" +
-      g.examples.map(e => '<button class="ex" ' + sayAttr(e.nl, l.lang) + ">" + (e.from ? "<small>" + esc(e.from) + " →</small>" : "") + "<b>" + esc(e.nl) + "</b><small>" + esc(e.ko) + "</small></button>").join("") +
-      '<div class="box why"><div class="eyebrow">언제 쓰나요</div><p>' + esc(g.why) + "</p></div>" +
-      '<div class="box trap"><div class="eyebrow">자주 틀려요</div><div class="line wrong">' + ICON.no + "<span>" + esc(g.trap.wrong) + '</span></div><div class="line">' + ICON.ok + "<span>" + esc(g.trap.right) + "</span></div><small>" + esc(g.trap.ko) + "</small></div></div>";
-  }
-  html += '<div class="card"><div class="eyebrow">대화 · 문장을 누르면 들을 수 있어요</div>' +
-    l.lines.map(x => '<button class="say" ' + sayAttr(x.text, l.lang) + '><span class="who' + (x.who === "A" ? "" : " b") + '">' + esc(x.who) + "</span><span><p>" + bold(x.text) + "</p><small>" + esc(x.ko) + "</small></span></button>").join("") + "</div>";
-  if (l.words.length) html += '<div class="card"><div class="eyebrow" style="margin-bottom:14px">새 단어</div>' + l.words.map(w => wordRow(w, l.lang)).join("<hr>") + "</div>";
-  if (l.tip) html += '<div class="tip"><div class="eyebrow">한 줄 팁</div><p>' + esc(l.tip) + "</p></div>";
-  html += two("퀴즈", l.quiz.length + "문제", true);
-  html += l.quiz.map((q, i) => '<div class="card" id="q' + i + '">' + quizCard(l, i) + "</div>").join("");
-  if (l.write) {
-    const text = progress.writing[l.id] || "";
-    html += '<div class="card"><div class="eyebrow">한 문장 쓰기</div><div class="q">' + esc(l.write.prompt) + '</div><textarea id="writing" rows="2" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="' +
-      esc(l.write.starter) + '…">' + esc(text) + '</textarea><div id="model">' + modelPart(l) + "</div></div>";
-  }
-  html += '<div class="bar"><button class="pill" id="finish" data-act="finish"' + (Object.keys(cur.answers).length < l.quiz.length ? " disabled" : "") + ">" + finishLabel(l) + "</button></div>";
+  if (cur.id !== l.id) cur = fresh(l.id);
+  const steps = stepsOf(l);
+  cur.step = Math.min(cur.step, steps.length - 1);
+  const st = steps[cur.step], last = cur.step === steps.length - 1;
+  let html = '<div class="top"><a class="back" href="#" data-act="back" aria-label="나가기">' + ICON.back + '</a><div class="steps">' +
+    steps.map((x, i) => '<i class="' + (i < cur.step ? "on" : (i === cur.step ? "now" : "")) + '"></i>').join("") + "</div><span>" + (cur.step + 1) + " / " + steps.length + "</span></div>";
+  html += stepBody(l, st, steps);
+  const waiting = (st.k === "quiz" && cur.answers[st.i] == null) || (st.k === "retry" && cur.retry[st.i] == null);
+  const label = waiting ? "답을 골라 주세요" : last ? "레슨 마치기" : st.k === "goal" ? "시작하기" : "다음";
+  html += '<div class="bar"><div>' + (cur.step > 0 ? '<button class="prev" data-act="prev" aria-label="이전">' + ICON.back + "</button>" : "") +
+    '<button class="pill" data-act="' + (last ? "finish" : "next") + '"' + (waiting ? " disabled" : "") + ">" + label + "</button></div></div>";
   return html;
 }
 
-const modelPart = l => cur.show ? '<div class="model">' + ICON.ok + "<span>" + esc(l.write.model) + "</span></div>" : '<button class="chip" data-act="model">예시 답 보기</button>';
+function modelPart(l) {
+  if (!cur.show) return '<button class="chip" data-act="model">예시 답과 견주기</button>';
+  const mine = norm(cur.text != null ? cur.text : progress.writing[l.id]);
+  const same = mine && mine === norm(l.write.model);
+  return '<div class="model">' + ICON.ok + "<span>" + esc(l.write.model) + "</span></div>" +
+    (mine ? '<div class="note ' + (same ? "good" : "muted") + '">' + (same ? "예시 답과 같아요." : "예시 답과 견주어 보세요. 뜻이 통하면 다른 답도 괜찮아요.") + "</div>" : "");
+}
 
 // ---------- 길 찾기 ----------
 const app = document.getElementById("app");
@@ -448,26 +574,33 @@ document.addEventListener("click", ev => {
     if (history.length > 1) history.back(); else location.hash = "#today";
   } else if (act === "answer" && lesson) {
     const q = +el.dataset.q;
-    if (cur.answers[q] != null) return;
-    cur.answers[q] = +el.dataset.o;
-    document.getElementById("q" + q).innerHTML = quizCard(lesson, q);
-    const btn = document.getElementById("finish");
-    btn.textContent = finishLabel(lesson);
-    btn.disabled = Object.keys(cur.answers).length < lesson.quiz.length;
+    const box = el.dataset.r ? cur.retry : cur.answers;
+    if (box[q] != null) return;
+    box[q] = +el.dataset.o;
+    render();
+  } else if ((act === "next" || act === "prev") && lesson) {
+    cur.step = Math.max(0, cur.step + (act === "next" ? 1 : -1));
+    // 시작만 해도 그날은 '하다 만 날'로 남긴다. 마치면 '다 한 날'이 된다.
+    const began = progress.began[lesson.lang];
+    if (began && !began.includes(today())) { began.push(today()); save(); }
+    render();
+    window.scrollTo(0, 0);
   } else if (act === "model" && lesson) {
     cur.show = true;
     document.getElementById("model").innerHTML = modelPart(lesson);
   } else if (act === "finish" && lesson) {
+    if (Object.keys(cur.answers).length < lesson.quiz.length) return;
     if (progress.done[lesson.id] == null) progress.done[lesson.id] = today();
-    progress.scores[lesson.id] = lesson.quiz.filter((q, i) => cur.answers[i] === q.answer).length;
-    const box = document.getElementById("writing");
-    if (box && box.value.trim()) progress.writing[lesson.id] = box.value.trim();
+    progress.scores[lesson.id] = scoreOf(lesson);
+    const text = (cur.text || "").trim();
+    if (text) progress.writing[lesson.id] = text;
     save();
-    cur = { id: null, answers: {}, show: false };
+    cur = fresh(null);
     location.hash = "#today";
   }
 });
 
+document.addEventListener("input", ev => { if (ev.target.id === "writing") cur.text = ev.target.value; });
 window.addEventListener("hashchange", render);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !cur.id) render(); });
 
