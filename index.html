@@ -215,11 +215,16 @@ textarea { display: block; width: 100%; border: 0; outline: 0; resize: none; fon
 .steps i.now { outline: 1.5px solid var(--ink); outline-offset: 2px; }
 .top span { font-size: 13px; font-weight: 600; color: var(--soft); padding-right: 4px; }
 .hero.short { min-height: 0; padding-top: 70px; }
+.part { display: flex; gap: 12px; padding: 12px 0 0; margin-top: 12px; border-top: 1px solid var(--line); }
+.part b { flex: none; width: 92px; font-size: 15px; font-weight: 800; }
+.part span { font-size: 15px; font-weight: 500; color: rgba(18,18,20,.8); line-height: 1.5; }
+.snip { margin-top: 18px; }
+.snip:first-child { margin-top: 0; }
+.snip pre { margin: 8px 0; padding: 12px 14px; border-radius: 16px; background: var(--ink); color: #fff; font: 500 13px/1.6 ui-monospace, Menlo, "KR", "Apple SD Gothic Neo", monospace; white-space: pre-wrap; word-break: break-all; }
+.snip small { display: block; font-size: 14px; font-weight: 500; color: rgba(18,18,20,.7); line-height: 1.5; }
 .lead { padding: 14px 4px 2px; }
 .lead b { display: block; font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
 .lead span { display: block; font-size: 15px; font-weight: 500; color: var(--soft); margin-top: 4px; line-height: 1.5; }
-.flow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-.flow i { font-style: normal; font-size: 13px; font-weight: 600; height: 30px; padding: 0 12px; border-radius: 15px; background: var(--bg); display: inline-flex; align-items: center; }
 .score { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
 .score small { font-size: 22px; color: var(--soft); font-weight: 700; }
 .again { margin-top: 14px; }
@@ -262,9 +267,9 @@ const today = () => key(new Date());
 
 // ---------- 저장 ----------
 const SAVE = "oneul.progress.v1";
-let progress = { done: {}, scores: {}, writing: {}, coding: [], began: { nl: [], en: [] } };
+let progress = { done: {}, scores: {}, writing: {}, coding: [], began: { nl: [], en: [], code: [] } };
 try { progress = Object.assign(progress, JSON.parse(localStorage.getItem(SAVE) || "{}")); } catch (e) {}
-progress.began = Object.assign({ nl: [], en: [] }, progress.began);
+progress.began = Object.assign({ nl: [], en: [], code: [] }, progress.began);
 const save = () => localStorage.setItem(SAVE, JSON.stringify(progress));
 
 let LESSONS = [];
@@ -288,9 +293,9 @@ function streak() {
 function planOf(date) {
   if (key(date) <= "2027-01-03") return { dutch: true, english: true, coding: true, label: "네덜란드어 + 영어 + 코딩" };
   switch (date.getDay()) {
-    case 1: case 3: case 5: return { dutch: true, coding: true, label: "네덜란드어 5분 + 코딩 20분" };
-    case 2: case 4: return { dutch: true, english: true, label: "네덜란드어 5분 + 영어 5분" };
-    case 6: return { dutch: true, label: "네덜란드어 5분" };
+    case 1: case 3: case 5: return { dutch: true, coding: true, label: "네덜란드어 + 코딩" };
+    case 2: case 4: return { dutch: true, english: true, label: "네덜란드어 + 영어" };
+    case 6: return { dutch: true, label: "네덜란드어" };
     default: return { rest: true, label: "쉬는 날" };
   }
 }
@@ -313,11 +318,11 @@ const sayAttr = (text, lang) => 'data-act="say" data-text="' + esc(text) + '" da
 // ---------- 화면 조각 ----------
 const two = (a, b, small) => '<div class="two' + (small ? " small" : "") + '">' + esc(a) + (b ? "<span>" + esc(b) + "</span>" : "") + "</div>";
 const picker = lang => '<div class="picker">' +
-  [["nl", "네덜란드어"], ["en", "영어"]].map(o => '<button data-act="lang" data-lang="' + o[0] + '" class="' + (lang === o[0] ? "on" : "") + '">' + o[1] + "</button>").join("") + "</div>";
+  [["nl", "네덜란드어"], ["en", "영어"], ["code", "코딩"]].map(o => '<button data-act="lang" data-lang="' + o[0] + '" class="' + (lang === o[0] ? "on" : "") + '">' + o[1] + "</button>").join("") + "</div>";
 
 function wordRow(w, lang) {
-  return '<div class="row"><div class="word"><b>' + esc(w.word) + "</b><span>" + esc(w.meaning) + "</span>" +
-    (w.note ? "<small>" + esc(w.note) + "</small>" : "") + '</div><button class="circle" aria-label="듣기" ' + sayAttr(w.word, lang) + ">" + ICON.speaker + "</button></div>";
+  return '<div class="row"><div class="word"><b>' + esc(w.word) + "</b><span>" + esc(w.meaning) + (w.en ? " · " + esc(w.en) : "") + "</span>" +
+    (w.note ? "<small>" + esc(w.note) + "</small>" : "") + "</div>" + (lang === "code" ? "" : '<button class="circle" aria-label="듣기" ' + sayAttr(w.word, lang) + ">" + ICON.speaker + "</button>") + "</div>";
 }
 
 function tile(cls, title, sub, foot, done, badge) {
@@ -327,11 +332,11 @@ function tile(cls, title, sub, foot, done, badge) {
 }
 
 function lessonTile(lang) {
-  const name = lang === "nl" ? "네덜란드어" : "영어";
+  const name = { nl: "네덜란드어", en: "영어", code: "코딩" }[lang];
   const l = todaysOf(lang);
   if (!l) return '<div class="tile ' + lang + '"><div class="orb"></div>' + tile(lang, name, "모두 완료", "준비된 레슨을 다 마쳤어요.", true, "") + "</div>";
   return '<a class="tile ' + lang + '" href="#lesson/' + l.id + '"><div class="orb"></div>' +
-    tile(lang, name, l.kind === "review" ? "복습" : (lang === "nl" ? "문법" : "표현"), l.title, isDone(l), "") + "</a>";
+    tile(lang, name, l.kind === "review" ? "복습" : ({ nl: "문법", en: "표현", code: "개념" })[lang], l.title, isDone(l), "") + "</a>";
 }
 
 // ---------- 오늘 ----------
@@ -349,16 +354,13 @@ function viewToday() {
     if (plan.dutch) html += lessonTile("nl");
     const pair = [];
     if (plan.english) pair.push(lessonTile("en"));
-    if (plan.coding) {
-      const done = progress.coding.includes(today());
-      pair.push('<button class="tile code" data-act="coding"><div class="orb"></div>' + tile("code", "코딩", "20분", done ? "오늘 했어요" : "하고 나서 눌러요", done, "") + "</button>");
-    }
+    if (plan.coding) pair.push(lessonTile("code"));
     if (pair.length) html += '<div class="tiles">' + pair.join("") + "</div>";
   }
   const nl = todaysOf("nl");
   const w = nl && nl.words[0];
   if (w) {
-    html += '<div class="card row"><div><div class="eyebrow">오늘의 단어</div><div class="big">' + esc(w.word) + '</div><div class="muted">' + esc(w.meaning) +
+    html += '<div class="card row"><div><div class="eyebrow">오늘의 단어</div><div class="big">' + esc(w.word) + '</div><div class="muted">' + esc(w.meaning) + (w.en ? " · " + esc(w.en) : "") +
       '</div></div><button class="circle dark" aria-label="듣기" ' + sayAttr(w.word, "nl") + ">" + ICON.speaker + "</button></div>";
   }
   // 최근 2주: 과목마다 한 줄, 왼쪽이 옛날이고 오른쪽 끝이 오늘. 다 한 날은 진하게, 하다 만 날은 연하게.
@@ -368,7 +370,7 @@ function viewToday() {
   const subjects = [
     ["네덜란드어", doneOn("nl"), new Set(progress.began.nl)],
     ["영어", doneOn("en"), new Set(progress.began.en)],
-    ["코딩", new Set(progress.coding), new Set()]
+    ["코딩", new Set([...doneOn("code"), ...progress.coding]), new Set(progress.began.code)]
   ];
   html += '<div class="card"><div class="eyebrow">최근 2주</div><div class="over">' + subjects.map(x => {
     let dots = "", count = 0;
@@ -391,7 +393,7 @@ function viewLessons() {
   html += '<div class="pdots">' + list.map((l, i) => '<i class="' + (i < done ? "on" : "") + '"></i>').join("") + "<span>" + done + " / " + list.length + "</span></div>";
   html += list.map((l, i) => {
     const open = isOpen(l), fin = isDone(l);
-    const inner = '<span class="num" style="' + (open ? "background:" + (l.lang === "nl" ? "rgba(176,161,250,.4)" : "rgba(204,245,115,.5)") : "") + '">' + (i + 1) +
+    const inner = '<span class="num" style="' + (open ? "background:" + ({ nl: "rgba(176,161,250,.4)", en: "rgba(204,245,115,.5)", code: "rgba(255,189,153,.5)" })[l.lang] : "") + '">' + (i + 1) +
       '</span><span class="txt"><b>' + esc(l.unit) + "</b><span>" + esc(l.title) + "</span></span>" + (fin ? ICON.ok : (open ? ICON.arrow : ICON.lock));
     return open ? '<a class="card tight lrow" href="#lesson/' + l.id + '">' + inner + "</a>" : '<div class="card tight lrow locked">' + inner + "</div>";
   }).join("");
@@ -402,7 +404,7 @@ function viewLessons() {
 function viewWords() {
   const words = lessonsOf(listLang).filter(isDone).flatMap(l => l.words);
   let html = two("단어장", "", true) + '<div class="sub"></div>' + picker(listLang);
-  if (!words.length) html += '<div class="card muted">레슨을 마치면 그 레슨의 단어가 여기에 모여요.</div>';
+  if (!words.length) html += '<div class="card muted">레슨을 마치면 거기서 배운 말이 여기에 모여요.</div>';
   html += words.map(w => '<div class="card tight">' + wordRow(w, listLang) + "</div>").join("");
   return html;
 }
@@ -434,13 +436,20 @@ function quizCard(l, st) {
 function stepsOf(l) {
   const s = [{ k: "goal" }];
   const all = l.quiz.map((q, i) => i);
-  const warm = l.kind === "review" ? [] : all.filter(i => /^지난 문법/.test(l.quiz[i].q));
+  const warm = l.kind === "review" ? [] : all.filter(i => /^지난 (문법|개념)/.test(l.quiz[i].q));
   const rest = all.filter(i => !warm.includes(i));
   const take = n => rest.splice(0, n).map(i => ({ k: "quiz", i: i }));
   warm.forEach(i => s.push({ k: "quiz", i: i, warm: true }));
   s.push({ k: "talk" });
   if (l.words.length) s.push({ k: "words" });
-  if (l.grammar) {
+  if (l.concept) {
+    s.length -= (l.words.length ? 2 : 1);   // 개념 레슨에는 대화가 없고, 새 말은 설명 뒤에 나온다
+    s.push({ k: "scene" }, { k: "idea" });
+    if (l.words.length) s.push({ k: "words" });
+    s.push(...take(1));
+    if (l.concept.like || l.concept.code) s.push({ k: "like" });
+    s.push(...take(1), { k: "work" });
+  } else if (l.grammar) {
     s.push({ k: "rule" }, ...take(1), { k: "examples" }, ...take(1), { k: "usage" });
   } else {
     s.push(...take(1));
@@ -457,14 +466,13 @@ const norm = t => String(t || "").toLowerCase().replace(/[.,!?'"’‘“”]/g,
 const scoreOf = l => l.quiz.filter((q, i) => cur.answers[i] === q.answer).length;
 
 function stepBody(l, st, steps) {
-  const g = l.grammar, nl = l.lang === "nl";
+  const g = l.grammar, c = l.concept, nl = l.lang === "nl";
   if (st.k === "goal") {
-    const what = g ? g.title : l.words.map(w => w.word).join(", ");
-    const flow = (g ? ["먼저 듣기", "규칙", "바로 확인", "직접 쓰기"] : ["먼저 듣기", "표현", "바로 확인", "직접 쓰기"]);
+    const what = g ? g.title : c ? c.title : l.words.map(w => w.word).join(", ");
     return '<div class="hero short ' + l.lang + '"><div class="orb"></div><div class="unit">' + esc(l.unit) + "</div><h1>" + esc(l.title) +
-      '</h1><div class="row"><span class="ko">' + esc(l.titleKo || "") + '</span><button class="circle dark" aria-label="듣기" ' + sayAttr(l.title, l.lang) + ">" + ICON.speaker + "</button></div></div>" +
+      '</h1><div class="row"><span class="ko">' + esc(l.titleKo || "") + (l.titleEn ? "<br>" + esc(l.titleEn) : "") + '</span>' + (c ? "" : '<button class="circle dark" aria-label="듣기" ' + sayAttr(l.title, l.lang) + ">" + ICON.speaker + "</button>") + "</div></div>" +
       '<div class="card"><div class="eyebrow">' + (l.kind === "review" ? "오늘은 모아보기" : "오늘의 목표") + '</div><h2>' + esc(what) + '</h2><p class="rule">' +
-      (l.kind === "review" ? "이번 주에 배운 것을 한 번에 꺼내 봐요." : "끝나면 위 문장 같은 말을 직접 만들 수 있어요.") + '</p><div class="flow">' + flow.map(f => "<i>" + f + "</i>").join("") + "</div></div>";
+      (l.kind === "review" ? "이번 주에 배운 것을 한 번에 꺼내 봐요." : c ? "끝나면 이 물음에 내 말로 답할 수 있어요." : "끝나면 위 문장 같은 말을 직접 만들 수 있어요.") + "</p></div>";
   }
   if (st.k === "quiz" || st.k === "retry") {
     const order = steps.filter(x => x.k === "quiz");
@@ -477,10 +485,26 @@ function stepBody(l, st, steps) {
   if (st.k === "talk") {
     return lead("먼저 들어 보기", g ? "규칙은 조금 뒤에. 우선 문장을 눌러 듣고 뜻만 따라가 보세요." : "문장을 눌러 듣고, 굵은 표현이 어떤 때 나오는지 보세요.") +
       '<div class="card" style="padding-top:8px">' +
-      l.lines.map(x => '<button class="say" ' + sayAttr(x.text, l.lang) + '><span class="who' + (x.who === "A" ? "" : " b") + '">' + esc(x.who) + "</span><span><p>" + bold(x.text) + "</p><small>" + esc(x.ko) + "</small></span></button>").join("") + "</div>";
+      l.lines.map(x => '<button class="say" ' + sayAttr(x.text, l.lang) + '><span class="who' + (x.who === "A" ? "" : " b") + '">' + esc(x.who) + "</span><span><p>" + bold(x.text) + "</p><small>" + esc(x.ko) + "</small>" + (x.en ? "<small>" + esc(x.en) + "</small>" : "") + "</span></button>").join("") + "</div>";
+  }
+  if (st.k === "scene") return lead("이런 장면", "익숙한 일에서 시작해요.") + '<div class="card"><p class="rule">' + esc(c.scene) + "</p></div>";
+  if (st.k === "idea") {
+    return lead("오늘의 개념", "이것 하나만 가져가면 돼요.") + '<div class="card"><h2 style="margin-top:0">' + esc(c.title) + '</h2><p class="rule">' + esc(c.idea) + "</p>" +
+      c.parts.map(x => '<div class="part"><b>' + esc(x.name) + "</b><span>" + esc(x.text) + "</span></div>").join("") + "</div>";
+  }
+  if (st.k === "like") {
+    return (c.code ? lead("실제 생김새", "외울 필요 없어요. 어떻게 생겼는지만 봐 두세요.") + '<div class="card">' +
+        c.code.map(x => '<div class="snip"><div class="eyebrow">' + esc(x.label) + "</div><pre>" + esc(x.text) + "</pre><small>" + esc(x.means) + "</small></div>").join("") + "</div>"
+      : lead("비유로 보기", "익숙한 것에 견주어 보면 쉬워요.")) +
+      (c.like ? '<div class="tip">' + (c.code ? '<div class="eyebrow">비유로 보면</div><p>' : '<p style="margin:0">') + esc(c.like) + "</p></div>" : "");
+  }
+  if (st.k === "work") {
+    return lead("일하다 만나는 곳", "알고 있으면 덜 헤매요.") +
+      '<div class="card"><div class="box why"><div class="eyebrow">실제로는</div><p>' + esc(c.work) + '</p></div><div class="box trap"><div class="eyebrow">흔한 오해</div><div class="line wrong">' +
+      ICON.no + "<span>" + esc(c.trap.wrong) + '</span></div><div class="line">' + ICON.ok + "<span>" + esc(c.trap.right) + "</span></div><small>" + esc(c.trap.ko) + "</small></div></div>";
   }
   if (st.k === "words") {
-    return lead(nl ? "새 단어" : "오늘의 표현", "방금 대화에 굵게 나온 말이에요.") + '<div class="card">' + l.words.map(w => wordRow(w, l.lang)).join("<hr>") + "</div>";
+    return lead(c ? "새로 나온 말" : nl ? "새 단어" : "오늘의 표현", c ? "방금 설명에 나온 말이에요." : "방금 대화에 굵게 나온 말이에요.") + '<div class="card">' + l.words.map(w => wordRow(w, l.lang)).join("<hr>") + "</div>";
   }
   if (st.k === "tip") return lead("한 줄 팁", "알아 두면 덜 헷갈려요.") + '<div class="tip"><p style="margin:0">' + esc(l.tip) + "</p></div>";
   if (st.k === "rule") {
@@ -491,7 +515,7 @@ function stepBody(l, st, steps) {
   }
   if (st.k === "examples") {
     return lead("문장으로 보기", "규칙이 실제 문장에서 어떻게 되는지 눌러서 들어 보세요.") + '<div class="card" style="padding-top:10px">' +
-      g.examples.map(e => '<button class="ex" ' + sayAttr(e.nl, l.lang) + ">" + (e.from ? "<small>" + esc(e.from) + " →</small>" : "") + "<b>" + esc(e.nl) + "</b><small>" + esc(e.ko) + "</small></button>").join("") + "</div>";
+      g.examples.map(e => '<button class="ex" ' + sayAttr(e.nl, l.lang) + ">" + (e.from ? "<small>" + esc(e.from) + " →</small>" : "") + "<b>" + esc(e.nl) + "</b><small>" + esc(e.ko) + "</small>" + (e.en ? "<small>" + esc(e.en) + "</small>" : "") + "</button>").join("") + "</div>";
   }
   if (st.k === "usage") {
     return lead("여기서 자주 틀려요", "틀리기 쉬운 곳을 미리 알아 두면 문제가 쉬워져요.") +
@@ -501,16 +525,16 @@ function stepBody(l, st, steps) {
   }
   if (st.k === "write") {
     const text = cur.text != null ? cur.text : (progress.writing[l.id] || "");
-    return lead("직접 써 보기", "보지 않고 한 문장을 만들어 보세요. 틀려도 괜찮아요.") +
+    return (c ? lead("내 말로 써 보기", "보지 않고 설명해 보세요. 설명이 되면 이해한 거예요.") : lead("직접 써 보기", "보지 않고 한 문장을 만들어 보세요. 틀려도 괜찮아요.")) +
       '<div class="card"><div class="q" style="margin-top:0">' + esc(l.write.prompt) + '</div><textarea id="writing" rows="3" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="' +
-      esc(l.write.starter) + '…">' + esc(text) + '</textarea><div id="model">' + modelPart(l) + "</div></div>";
+      esc(l.write.starter ? l.write.starter + "…" : "여기에 써 보세요") + '">' + esc(text) + '</textarea><div id="model">' + modelPart(l) + "</div></div>";
   }
   // 정리
   const wrong = l.quiz.map((q, i) => i).filter(i => cur.answers[i] !== l.quiz[i].answer);
   return lead("오늘은 여기까지", wrong.length ? "틀린 것만 한 번 더 눈에 담고 마쳐요." : "전부 맞혔어요.") +
     '<div class="card"><div class="eyebrow">처음 푼 점수</div><div class="score">' + scoreOf(l) + "<small> / " + l.quiz.length + "</small></div></div>" +
-    '<div class="card"><div class="eyebrow">오늘 배운 것</div><h2>' + esc(g ? g.title : l.words.map(w => w.word).join(", ")) + "</h2>" +
-    (g ? '<p class="rule">' + esc(g.rule) + "</p>" : l.words.map(w => '<p class="rule"><b>' + esc(w.word) + "</b> · " + esc(w.meaning) + "</p>").join("")) + "</div>" +
+    '<div class="card"><div class="eyebrow">오늘 배운 것</div><h2>' + esc(g ? g.title : c ? c.title : l.words.map(w => w.word).join(", ")) + "</h2>" +
+    (g ? '<p class="rule">' + esc(g.rule) + "</p>" : c ? '<p class="rule">' + esc(c.idea) + "</p>" : l.words.map(w => '<p class="rule"><b>' + esc(w.word) + "</b> · " + esc(w.meaning) + "</p>").join("")) + "</div>" +
     (wrong.length ? '<div class="card"><div class="eyebrow">다시 볼 것</div>' + wrong.map(i => '<div class="again"><small>' + esc(l.quiz[i].q) + "</small><b>" + ICON.ok + "<span>" + esc(l.quiz[i].options[l.quiz[i].answer]) + "</span></b></div>").join("") + "</div>" : "");
 }
 
@@ -563,10 +587,6 @@ document.addEventListener("click", ev => {
   const lesson = LESSONS.find(l => l.id === cur.id);
   if (act === "say") {
     say(el.dataset.text, el.dataset.lang);
-  } else if (act === "coding") {
-    const t = today();
-    progress.coding = progress.coding.includes(t) ? progress.coding.filter(d => d !== t) : progress.coding.concat(t);
-    save(); render();
   } else if (act === "lang") {
     listLang = el.dataset.lang; render();
   } else if (act === "back") {
@@ -604,7 +624,7 @@ document.addEventListener("input", ev => { if (ev.target.id === "writing") cur.t
 window.addEventListener("hashchange", render);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !cur.id) render(); });
 
-fetch("lessons.json")
+fetch("lessons.json", { cache: "no-cache" })
   .then(r => r.json())
   .then(data => { LESSONS = data; render(); })
   .catch(() => { app.innerHTML = '<div class="card muted" style="margin-top:40px">레슨을 불러오지 못했어요. 인터넷에 연결한 뒤 다시 열어 주세요.</div>'; });
